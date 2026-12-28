@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Pipeline Tracker — Chandrika CPC-A Job Apply{% endblock %}
+{% block content %}
+<div class="card">
+  <h2 style="margin:0 0 6px;">Application Pipeline Tracker</h2>
+  <div style="font-size:0.88rem; color:var(--muted);">
+    Total Tracked: {{ stats.total_jobs }} · Applied: {{ stats.by_status.get('applied', 0) }} · Interviews: {{ stats.by_status.get('interview', 0) }}
+  </div>
+</div>
+<div class="kanban">
+  {% for col_name, items in columns.items() %}
+  <div class="kanban-col">
+    <h4 style="margin:0 0 10px; text-transform:capitalize;">{{ col_name }} ({{ items|length }})</h4>
+    {% for job in items %}
+    <div class="kanban-card">
+      <a href="/jobs/{{ job.id }}" style="font-weight:600; color:var(--ink); text-decoration:none;">{{ job.title }}</a>
+      <div style="color:var(--muted); margin-top:2px;">{{ job.company }}</div>
+      <div style="margin-top:6px;">
+        <span class="badge">{{ job.total_score or 0 }}</span>
+        <span class="badge muted">{{ job.track_label or '' }}</span>
+      </div>
+    </div>
+    {% else %}
+    <div style="font-size:0.82rem; color:var(--muted);">Empty</div>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

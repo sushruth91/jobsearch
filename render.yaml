@@ -1,0 +1,33 @@
+services:
+  - type: web
+    name: cpc-job-apply
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: DASHBOARD_USER
+        value: chandrika
+      - key: DASHBOARD_PASSWORD
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ADZUNA_APP_ID
+        sync: false
+      - key: ADZUNA_APP_KEY
+        sync: false
+      - key: USAJOBS_API_KEY
+        sync: false
+      - key: RAPIDAPI_JSEARCH_KEY
+        sync: false
+      - key: SERPAPI_API_KEY
+        sync: false
+      - key: JOOBLE_API_KEY
+        sync: false
+      - key: RAPIDAPI_LINKEDIN_KEY
+        sync: false
+      - key: CAREERONESTOP_USER_ID
+        sync: false
+      - key: CAREERONESTOP_API_TOKEN
+        sync: false
+      - key: ZIPRECRUITER_API_KEY
+        sync: false

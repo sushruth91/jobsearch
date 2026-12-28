@@ -1,0 +1,122 @@
+# Single source of truth strictly grounded in Chandrika Nagaraj's attached resume.
+# Tailoring & autofill MUST only use facts listed here.
+
+full_name: "Chandrika Nagaraj"
+phone: "(940) 358-2368"
+email: "n.chandrika94@gmail.com"
+location: "Dallas, TX"
+city: "Dallas"
+state: "TX"
+country: "United States"
+
+work_authorization:
+  authorized_in_us: true
+  requires_sponsorship: false
+  summary: "Authorized to work in the United States for any employer without sponsorship."
+
+certification:
+  title: "Certified Professional Coder – Apprentice (CPC-A)"
+  issuer: "AAPC"
+  status: "CPC-A"
+  achieved_date: "December 2026"
+
+preferences:
+  remote_ok: true
+  dfw_onsite_hybrid_ok: true
+  non_phone_preferred: true
+  fixed_base_pay_required: true
+  exclude_commission_only: true
+
+objective:
+  cpc_coding: >-
+    Detail-oriented and motivated AAPC Certified Professional Coder – Apprentice (CPC-A)
+    with formal training in ICD-10-CM, CPT, HCPCS Level II, and E&M coding, complemented by
+    analytical experience in healthcare data integration (HL7, EDI 835). Seeking a Medical
+    Coder position applying official coding guidelines to ensure accurate code assignment,
+    sequencing, and compliant healthcare reimbursement.
+  rcm_healthcare_data: >-
+    AAPC CPC-A certified professional with hands-on experience in healthcare data integration,
+    claims and remittance validation (HL7, EDI 835, Rhapsody), SQL auditing, and HIPAA-aligned
+    data governance. Seeking a remote or Dallas-area Revenue Cycle, Claims Processing, or
+    Healthcare Data role driving accuracy and compliance.
+  non_phone_backoffice_data: >-
+    Detail-oriented MBA graduate and healthcare data specialist with strong experience in
+    high-accuracy documentation review, SQL Server, Excel, Power BI reporting, ETL validation,
+    and regulatory compliance. Seeking a non-phone remote back-office, data entry, document
+    processing, or reporting analyst role with fixed base pay.
+
+coding_skills:
+  - "ICD-10-CM coding guidelines and conventions"
+  - "CPT coding (10000–60000 surgical series, E/M, Radiology, Pathology/Lab, Medicine)"
+  - "HCPCS Level II coding"
+  - "Evaluation and Management (E&M) coding"
+  - "Diagnosis coding and sequencing"
+  - "Modifier usage and NCCI edits"
+  - "Medical terminology, human anatomy, and physiology"
+  - "CMS and payer-specific guidelines"
+  - "Medical documentation review and analysis"
+  - "Compliance, HIPAA privacy, and coding ethics"
+
+data_and_rcm_skills:
+  - "Revenue Cycle Management (RCM), HL7 messaging, and EDI 835 claims/remittance validation"
+  - "Rhapsody Integration Engine"
+  - "Azure Databricks and Azure Data Factory ETL pipelines"
+  - "SQL Server, stored procedures, views, and audit validation triggers"
+  - "Power BI operational and audit reporting dashboards"
+  - "Microsoft Excel, Word, and PowerPoint"
+  - "Basic EMR/EHR navigation and medical coding encoder tools"
+  - "ASP.NET and C# database-driven reporting applications"
+
+strengths:
+  - "High attention to detail and documentation accuracy"
+  - "Analytical and logical problem-solving"
+  - "Time management and consistent productivity"
+  - "Cross-functional collaboration and clear written communication"
+  - "Self-motivated, disciplined, and comfortable working independently remotely"
+
+education:
+  - degree: "Master of Business Administration (MBA)"
+    institution: "Bangalore University"
+    location: "Bengaluru, India"
+    year: "2018"
+  - degree: "Bachelor of Business Management (BBM)"
+    institution: "Bangalore University"
+    location: "Bengaluru, India"
+    year: "June 2016"
+
+experience:
+  - company: "Encloud Services"
+    location: "Dallas, TX"
+    title: "Senior Software Engineer (Healthcare Data & Integration)"
+    dates: "Oct 2022 – June 2023"
+    highlights:
+      - "Processed and validated real-time healthcare transaction files including HL7 clinical messages and EDI 835 remittance/claims data using Rhapsody Integration Engine."
+      - "Engineered large-scale healthcare ETL data pipelines using Azure Databricks and Azure Data Factory, enforcing strict data accuracy and HIPAA-aligned compliance."
+      - "Designed Power BI analytical dashboards to track operational metrics, audit logs, and exception reports for managerial review."
+    tags: ["rcm", "data", "hipaa", "edi", "hl7", "backoffice"]
+  - company: "REVA Institute of Science and Management"
+    location: "Bangalore, India"
+    title: "Assistant Professor"
+    dates: "Aug 2018 – June 2020"
+    highlights:
+      - "Delivered structured undergraduate and graduate instruction in business management, organizational operations, and analytical subjects, translating complex regulatory and procedural frameworks."
+      - "Maintained meticulous academic records, assessment rubrics, and compliance documentation in alignment with university accreditation standards."
+      - "Mentored students in structured case study analysis, research methodology, and accurate documentation."
+    tags: ["documentation", "compliance", "backoffice", "communication"]
+  - company: "Mansha Software"
+    location: "Bengaluru, India"
+    title: "Software Engineering Analyst"
+    dates: "July 2016 – Aug 2018"
+    highlights:
+      - "Developed and maintained enterprise database-driven web applications and reporting tools using SQL Server, ASP.NET, and C#."
+      - "Built automated tracking, billing/charge-allocation workflows, and audit-ready SQL stored procedures, views, and validation triggers."
+      - "Collaborated with cross-functional teams to review documentation requirements, verify data integrity, and resolve discrepancies."
+    tags: ["data", "sql", "billing", "audit", "backoffice"]
+
+screening_defaults:
+  are_you_authorized_to_work_us: "Yes"
+  will_you_require_sponsorship: "No"
+  are_you_aapc_certified: "Yes — AAPC Certified Professional Coder – Apprentice (CPC-A), achieved December 2026."
+  willing_to_work_remote: "Yes"
+  location_city_state: "Dallas, TX"
+  comfort_with_non_phone_productivity_targets: "Yes — strong attention to detail, self-motivated, and experienced meeting accuracy and SLA targets independently."

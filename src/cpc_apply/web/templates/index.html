@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="grid grid-4" style="margin-bottom:16px;">
+  <div class="card" style="margin:0;">
+    <div class="stat-num">{{ stats.total_jobs }}</div>
+    <div class="stat-label">Total Discovered Jobs</div>
+  </div>
+  <div class="card" style="margin:0;">
+    <div class="stat-num" style="color:var(--ok);">{{ stats.high_matches }}</div>
+    <div class="stat-label">High Matches (Score ≥ 65)</div>
+  </div>
+  <div class="card" style="margin:0;">
+    <div class="stat-num" style="color:var(--accent);">{{ stats.by_status.get('applied', 0) }}</div>
+    <div class="stat-label">Applied</div>
+  </div>
+  <div class="card" style="margin:0;">
+    <div class="stat-num" style="color:var(--muted);">{{ stats.excluded_jobs }}</div>
+    <div class="stat-label">Filtered Out (Commission/Location/etc.)</div>
+  </div>
+</div>
+
+<div class="card">
+  <form method="get" action="/" class="row">
+    <div style="width:110px;">
+      <label>Min Score</label>
+      <input type="number" name="min_score" min="0" max="100" value="{{ filters.min_score }}" />
+    </div>
+    <div style="width:220px;">
+      <label>Track</label>
+      <select name="track">
+        <option value="">All Tracks</option>
+        <option value="cpc_coding" {% if filters.track == 'cpc_coding' %}selected{% endif %}>CPC-A Medical Coding</option>
+        <option value="rcm_healthcare_data" {% if filters.track == 'rcm_healthcare_data' %}selected{% endif %}>Healthcare RCM &amp; Data</option>
+        <option value="non_phone_backoffice_data" {% if filters.track == 'non_phone_backoffice_data' %}selected{% endif %}>Non-Phone Back-Office &amp; Data</option>
+      </select>
+    </div>
+    <div style="width:160px;">
+      <label>Status</label>
+      <select name="status">
+        <option value="">All Statuses</option>
+        {% for s in statuses %}
+        <option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <label class="row" style="margin-top:16px; color:var(--ink);">
+      <input type="checkbox" name="remote_only" value="true" style="width:auto;" {% if filters.remote_only %}checked{% endif %} /> Remote Only
+    </label>
+    <label class="row" style="margin-top:16px; color:var(--ink);">
+      <input type="checkbox" name="non_phone_only" value="true" style="width:auto;" {% if filters.non_phone_only %}checked{% endif %} /> Non-Phone Signal
+    </label>
+    <label class="row" style="margin-top:16px; color:var(--ink);">
+      <input type="checkbox" name="include_excluded" value="true" style="width:auto;" {% if filters.include_excluded %}checked{% endif %} /> Show Excluded
+    </label>
+    <button class="btn primary" type="submit" style="margin-top:16px;">Apply Filters</button>
+  </form>
+</div>
+
+<div class="card">
+  <h3 style="margin-top:0;">Ranked Jobs ({{ jobs|length }})</h3>
+  {% if jobs %}
+  <table>
+    <thead>
+      <tr>
+        <th>Score</th>
+        <th>Role &amp; Company</th>
+        <th>Track &amp; Signals</th>
+        <th>Location / Pay</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for job in jobs %}
+      <tr>
+        <td>
+          {% set sc = job.total_score if job.total_score is not none else 0 %}
+          <span class="score-pill {% if job.excluded %}score-low{% elif sc >= 65 %}score-hi{% elif sc >= 45 %}score-mid{% else %}score-low{% endif %}">
+            {{ sc }}
+          </span>
+        </td>
+        <td>
+          <a href="/jobs/{{ job.id }}" style="font-weight:600; color:var(--ink); text-decoration:none;">{{ job.title }}</a>
+          <div style="font-size:0.84rem; color:var(--muted);">{{ job.company }} · {{ job.sources | join(', ') }}</div>
+        </td>
+        <td>
+          <span class="badge">{{ job.track_label or 'Unscored' }}</span>
+          {% if job.is_non_phone_signal %}<span class="badge ok">Non-Phone</span>{% endif %}
+          {% if job.is_fixed_pay_signal %}<span class="badge ok">Fixed Pay</span>{% endif %}
+          {% if job.excluded %}<span class="badge bad">Excluded</span>{% endif %}
+        </td>
+        <td style="font-size:0.85rem;">
+          {{ job.location }}{% if job.is_remote %} <span class="badge ok">Remote</span>{% endif %}
+          {% if job.salary_text %}<div style="color:var(--ok); font-weight:600;">{{ job.salary_text }}</div>{% endif %}
+        </td>
+        <td><span class="badge muted">{{ job.status or 'discovered' }}</span></td>
+        <td class="row">
+          <a class="btn" href="/jobs/{{ job.id }}">Open</a>
+          <a class="btn primary" href="{{ job.canonical_url }}" target="_blank" rel="noopener">Apply Link ↗</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="color:var(--muted);">No jobs yet matching these filters. Click <strong>Fetch &amp; Rescore Jobs</strong> above or import a posting manually below.</p>
+  {% endif %}
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h3 style="margin-top:0;">Add a Job Manually (LinkedIn / Indeed / Workday URL)</h3>
+    <form method="post" action="/jobs/manual" class="grid">
+      <div class="row">
+        <div style="flex:1;"><label>Job Title</label><input name="title" required placeholder="Medical Coder (CPC-A) - Remote" /></div>
+        <div style="flex:1;"><label>Company</label><input name="company" required placeholder="Baylor Scott & White" /></div>
+      </div>
+      <div class="row">
+        <div style="flex:2;"><label>Application URL</label><input name="url" required placeholder="https://..." /></div>
+        <div style="flex:1;"><label>Location</label><input name="location" value="Remote" /></div>
+        <div style="flex:1;"><label>Salary / Hourly</label><input name="salary_text" placeholder="$22-$26/hr" /></div>
+      </div>
+      <div>
+        <label>Job Description (paste for accurate scoring &amp; tailoring)</label>
+        <textarea name="description" rows="4" placeholder="Paste full posting description..."></textarea>
+      </div>
+      <div><button class="btn primary" type="submit">Add &amp; Score Job</button></div>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0;">DFW Health-System Watchlist</h3>
+    <ul style="padding-left:18px; margin:0; font-size:0.9rem;">
+      {% for item in watchlist %}
+      <li style="margin-bottom:8px;">
+        <a href="{{ item.url }}" target="_blank" rel="noopener" style="color:var(--accent); font-weight:600; text-decoration:none;">{{ item.name }} ↗</a>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}

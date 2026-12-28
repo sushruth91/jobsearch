@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }} — {{ job.company }}{% endblock %}
+{% block content %}
+<div style="margin-bottom:12px;">
+  <a href="/" class="btn">← Back to Queue</a>
+  <a href="{{ job.canonical_url }}" target="_blank" rel="noopener" class="btn primary">Open Application Page ↗</a>
+</div>
+
+<div class="card">
+  <div class="row" style="justify-content:space-between;">
+    <div>
+      <h2 style="margin:0 0 4px;">{{ job.title }}</h2>
+      <div style="color:var(--muted);">
+        <strong>{{ job.company }}</strong> · {{ job.location }}
+        {% if job.is_remote %}<span class="badge ok">Remote</span>{% endif %}
+        {% if job.salary_text %}· <strong style="color:var(--ok);">{{ job.salary_text }}</strong>{% endif %}
+      </div>
+    </div>
+    <div>
+      {% set sc = job.total_score if job.total_score is not none else 0 %}
+      <span class="score-pill {% if job.excluded %}score-low{% elif sc >= 65 %}score-hi{% elif sc >= 45 %}score-mid{% else %}score-low{% endif %}" style="font-size:1.25rem;">
+        Score: {{ sc }}/100
+      </span>
+    </div>
+  </div>
+  {% if job.breakdown %}
+  <div style="margin-top:12px;">
+    <span class="badge">{{ job.track_label }}</span>
+    <span class="badge muted">Location {{ job.breakdown.location_score }}</span>
+    <span class="badge muted">Track {{ job.breakdown.track_score }}</span>
+    <span class="badge muted">Exp {{ job.breakdown.experience_score }}</span>
+    <span class="badge muted">Skills {{ job.breakdown.skills_score }}</span>
+    <span class="badge muted">Pay {{ job.breakdown.compensation_score }}</span>
+    {% if job.breakdown.penalties %}<span class="badge bad">Penalty -{{ job.breakdown.penalties }}</span>{% endif %}
+    {% if job.breakdown.exclude_reasons %}
+    <div style="margin-top:8px; color:var(--bad); font-size:0.88rem;">
+      <strong>Excluded:</strong> {{ job.breakdown.exclude_reasons | join(' · ') }}
+    </div>
+    {% endif %}
+    {% if job.breakdown.matched_keywords %}
+    <div style="margin-top:8px; font-size:0.86rem;">
+      <strong>Matched Keywords:</strong> {{ job.breakdown.matched_keywords | join(', ') }}
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+<div class="grid grid-2">
+  <div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+        <h3 style="margin:0;">Tailored Application Packet</h3>
+        <form method="post" action="/jobs/{{ job.id }}/tailor" style="margin:0;">
+          <button class="btn primary" type="submit">{% if job.resume_docx_path %}Regenerate{% else %}Generate{% endif %} Packet</button>
+        </form>
+      </div>
+      {% if job.resume_docx_path %}
+        <div class="row" style="margin-bottom:12px;">
+          <a class="btn ok" href="/jobs/{{ job.id }}/download/resume">Download Tailored Resume (.docx)</a>
+          <a class="btn ok" href="/jobs/{{ job.id }}/download/cover">Download Cover Letter (.docx)</a>
+          <span class="badge {% if job.used_gemini %}ok{% else %}muted{% endif %}">
+            {% if job.used_gemini %}Polished with Gemini{% else %}Jinja2 Template{% endif %}
+          </span>
+        </div>
+        <h4 style="margin:8px 0 4px;">Cover Letter (Copy-Ready)</h4>
+        <pre class="doc-box" id="cover-box">{{ job.cover_letter_text }}</pre>
+        <button class="btn" type="button" onclick="navigator.clipboard.writeText(document.getElementById('cover-box').innerText)">Copy Cover Letter</button>
+
+        {% if job.qa_answers %}
+        <h4 style="margin:16px 0 6px;">Pre-Drafted Screening Q&amp;A</h4>
+        {% for q, a in job.qa_answers.items() %}
+        <div style="margin-bottom:10px; border-bottom:1px solid var(--border); padding-bottom:8px;">
+          <div style="font-weight:600; font-size:0.86rem;">{{ q }}</div>
+          <div style="font-size:0.88rem; color:#374151;">{{ a }}</div>
+        </div>
+        {% endfor %}
+        {% endif %}
+      {% else %}
+        <p style="color:var(--muted);">Click <strong>Generate Packet</strong> to create an ATS-safe tailored resume (`.docx`), cover letter, and copy-ready screening Q&amp;A strictly grounded in Chandrika's resume.</p>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">Job Description</h3>
+      <pre class="doc-box" style="max-height:480px; overflow:auto;">{{ job.description or 'No description provided.' }}</pre>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <h3 style="margin-top:0;">Application Status &amp; Notes</h3>
+      <form method="post" action="/jobs/{{ job.id }}/status" class="grid">
+        <div>
+          <label>Status</label>
+          <select name="status">
+            {% for s in statuses %}
+            <option value="{{ s }}" {% if job.status == s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label>Follow-Up Date</label>
+          <input type="date" name="follow_up_date" value="{{ job.follow_up_date or '' }}" />
+        </div>
+        <div>
+          <label>Notes</label>
+          <textarea name="notes" rows="5" placeholder="Recruiter name, submission confirmation #, salary notes...">{{ job.notes or '' }}</textarea>
+        </div>
+        <button class="btn primary" type="submit">Save Status</button>
+      </form>
+      {% if job.applied_at %}
+      <div style="margin-top:10px; font-size:0.84rem; color:var(--ok);">Applied at: {{ job.applied_at }}</div>
+      {% endif %}
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0;">Optional Assisted Browser Autofill</h3>
+      <p style="font-size:0.86rem; color:var(--muted);">From your terminal (if Playwright is installed), run:</p>
+      <pre class="doc-box" style="font-size:0.82rem;">python -m cpc_apply apply {{ job.id }}</pre>
+      <p style="font-size:0.82rem; color:var(--muted);">Opens a visible browser window, pre-fills standard fields and resume upload, and pauses before CAPTCHAs and final Submit.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
